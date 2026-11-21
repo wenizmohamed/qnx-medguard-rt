@@ -224,10 +224,10 @@ function renderSchematic() {
   el('svgKernelTiming').textContent = `Jitter ${snap.pulseJitterUs.toFixed(1)} us · Cutoff ${snap.lastCutoffUs.toFixed(1)} us`;
   el('svgKernelTiming').setAttribute('fill', snap.state === 'SLA_BREACH' ? '#FCA5A5' : '#2DD4BF');
 
-  el('svgValveStatus').textContent = snap.valveClosed ? 'CLOSED (SAFE CUTOFF)' : 'OPEN (FLOWING)';
+  el('svgValveStatus').textContent = snap.valveClosed ? 'CLOSED (SAFE)' : 'OPEN (FLOWING)';
   el('svgValveStatus').setAttribute('fill', snap.valveClosed ? '#DC2626' : '#0D9488');
 
-  el('svgBrakeStatus').textContent = snap.cobotBrakeLatched ? 'LATCHED (LOCKED)' : 'FREE (TRACKING)';
+  el('svgBrakeStatus').textContent = snap.cobotBrakeLatched ? 'LATCHED (SAFE)' : 'FREE (TRACKING)';
   el('svgBrakeStatus').setAttribute('fill', snap.cobotBrakeLatched ? '#DC2626' : '#0D9488');
 
   el('svgPpsSummary').textContent = `state::${snap.state} · ${snap.deadlineMisses} misses`;
