@@ -1,0 +1,52 @@
+# QNX Neutrino 8.0 x86_64 QEMU Image Buildfile (mkifs)
+# Boots instrumented SMP microkernel + slog2 + PPS + QNX MedGuard RT resmgr
+
+[virtual=x86_64,bios +compress] .bootstrap = {
+    startup-x86 -v
+    PATH=/proc/boot:/bin:/usr/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr -v
+}
+
+[+script] .script = {
+    procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2
+
+    display_msg "=== Booting QNX MedGuard RT (QNX Neutrino 8.0 / IEC 62304) ==="
+    slogger2 -s 64k
+    waitfor /dev/slog2 4
+
+    devc-ser8250 -e -b115200 0x3f8,4 &
+    waitfor /dev/ser1 4
+    reopen /dev/ser1
+
+    pps -m /pps -p /tmp/pps &
+    waitfor /pps 4
+
+    # Launch QNX MedGuard RT 1 kHz Dual-Channel Safety Resource Manager
+    medguard_resmgr &
+    waitfor /dev/medguard 5
+
+    display_msg "=== /dev/medguard mounted; running IEC 62304 fault verification ==="
+    fault_injector
+    slog2info -b medguard_rt
+    cat /pps/medguard/state
+
+    [+session] ksh &
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+[type=link] /tmp=/dev/shmem
+
+libc.so.6
+libslog2.so.1
+libm.so.3
+
+[data=c]
+slogger2
+slog2info
+pps
+devc-ser8250
+ksh
+cat
+ls
+pidin
+medguard_resmgr=./medguard_resmgr
+fault_injector=./fault_injector

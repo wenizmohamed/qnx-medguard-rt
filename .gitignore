@@ -1,0 +1,13 @@
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
+target-qnx8/build/
+target-qnx8/*.o
+target-qnx8/medguard_resmgr
+target-qnx8/fault_injector
+target-qnx8/qnx8-medguard.ifs
+verify_shots/
+demo_build/
+*.wav
+*.tmp

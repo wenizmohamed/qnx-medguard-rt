@@ -1,0 +1,38 @@
+{
+  "name": "qnx-medguard-rt",
+  "version": "1.0.0",
+  "description": "QNX MedGuard RT — Deterministic QNX Neutrino 8.0 Dual-Channel IEC 62304 Infusion & ISO 13482 Surgical Cobot Safety Interlock Resource Manager & Clinical Telemetry Workbench",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "medguard": "./cli/medguard-cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "cli": "node cli/medguard-cli.mjs",
+    "sync-engine": "node -e \"import('node:fs').then(fs => { for (const f of ['medguardEngine.js','iec62304Audit.js','ppsParser.js']) fs.copyFileSync('src/' + f, 'public/engine/' + f); })\"",
+    "dev": "npx --yes serve public -l 4173"
+  },
+  "keywords": [
+    "qnx",
+    "qnx-neutrino-8",
+    "rtos",
+    "iec-62304",
+    "iso-13482",
+    "surgical-robotics",
+    "medical-device",
+    "resource-manager",
+    "priority-inheritance",
+    "sched-sporadic",
+    "pps",
+    "slog2"
+  ],
+  "author": "Weni Mohamed",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wenizmohamed/qnx-medguard-rt.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
