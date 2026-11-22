@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QNX MedGuard RT — IEC 62304 &amp; ISO 13482 Surgical Safety Workbench</title>
-  <meta name="description" content="Deterministic QNX Neutrino 8.0 Dual-Channel Anesthesia Infusion &amp; 6-DOF Surgical Cobot Safety Interlock Resource Manager (/dev/medguard) and Real-Time Clinical Telemetry Workbench." />
+  <title>QNX MedGuard RT - Operating-Room Infusion Pump &amp; Surgical Robot Safety Monitor</title>
+  <meta name="description" content="Real-time QNX Neutrino 8.0 safety monitor for anesthesia infusion pumps and surgical robotic arms, proving instant under-150-microsecond emergency shutoff." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -27,21 +27,21 @@
             <h1>QNX MedGuard RT</h1>
             <span class="badge-qnx">QNX Neutrino 8.0</span>
           </div>
-          <p class="brand-subtitle">IEC 62304 Class C &middot; ISO 13482 Dual-Channel Infusion &amp; Surgical Cobot Interlock</p>
+          <p class="brand-subtitle">Operating-Room Infusion Pump &amp; Surgical Robot Safety Monitor &middot; IEC 62304 &amp; ISO 13482</p>
         </div>
       </div>
 
       <div class="topbar-actions">
         <div id="systemStatusPill" class="status-pill status-nominal" role="status" aria-live="polite">
           <span class="status-dot"></span>
-          <span id="systemStatusText">INTERLOCK ARMED &middot; 1 kHz</span>
+          <span id="systemStatusText">SAFETY MONITOR ACTIVE &middot; 1,000 Hz</span>
         </div>
         <div class="export-group">
-          <button id="btnExportJson" class="btn btn-outline" type="button" title="Download IEC 62304 Compliance Certificate JSON">
-            Export IEC JSON
+          <button id="btnExportJson" class="btn btn-outline" type="button" title="Download IEC 62304 Safety Compliance Certificate JSON">
+            Export Safety JSON
           </button>
           <button id="btnExportSarif" class="btn btn-outline" type="button" title="Download SARIF v2.1.0 Safety Audit Report">
-            Export SARIF 2.1
+            Export Audit (SARIF)
           </button>
         </div>
       </div>
@@ -50,70 +50,70 @@
     <!-- Main Workbench Container -->
     <main class="main-grid">
       <!-- KPI Clinical Telemetry Strip -->
-      <section class="kpi-strip" aria-label="Real-Time QNX 8.0 Safety KPIs">
+      <section class="kpi-strip" aria-label="Real-Time Operating Room Safety KPIs">
         <article class="kpi-card">
           <div class="kpi-header">
-            <span class="kpi-label">Interlock Cutoff Latency</span>
-            <span class="kpi-sla">SLA &le; 150 &mu;s</span>
+            <span class="kpi-label">Emergency Shutoff Time</span>
+            <span class="kpi-sla">Limit &le; 150 &mu;s</span>
           </div>
           <div id="kpiCutoffVal" class="kpi-value mono">0.0 &mu;s</div>
-          <div id="kpiCutoffSub" class="kpi-sub">Nominal standby &middot; 0 deadline misses</div>
+          <div id="kpiCutoffSub" class="kpi-sub">Ready &amp; monitoring &middot; 0 missed checks</div>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-header">
-            <span class="kpi-label">1 kHz Pulse Jitter (p99)</span>
-            <span class="kpi-sla">SLA &le; 25 &mu;s</span>
+            <span class="kpi-label">1,000 Hz Timing Stability</span>
+            <span class="kpi-sla">Limit &le; 25 &mu;s</span>
           </div>
           <div id="kpiJitterVal" class="kpi-value mono">11.2 &mu;s</div>
-          <div id="kpiJitterSub" class="kpi-sub">TimerCreate &rarr; MsgReceivePulse</div>
+          <div id="kpiJitterSub" class="kpi-sub">Steady QNX 1 kHz safety heartbeat</div>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-header">
-            <span class="kpi-label">Kernel Sync &amp; Scheduler</span>
-            <span class="kpi-sla">POSIX.1-2017</span>
+            <span class="kpi-label">Safety Priority Protection</span>
+            <span class="kpi-sla">QNX POSIX RTOS</span>
           </div>
-          <div id="kpiPolicyVal" class="kpi-value mono kpi-value-sm">PRIO_INHERIT</div>
-          <div id="kpiPolicySub" class="kpi-sub">SCHED_SPORADIC (80 &mu;s / 1 ms)</div>
+          <div id="kpiPolicyVal" class="kpi-value kpi-value-sm">Priority Boost ON</div>
+          <div id="kpiPolicySub" class="kpi-sub mono">PTHREAD_PRIO_INHERIT &middot; SCHED_SPORADIC</div>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-header">
-            <span class="kpi-label">IEC 62304 / ISO 13482 Audit</span>
-            <span class="kpi-sla">MED001&ndash;MED006</span>
+            <span class="kpi-label">Medical Safety Checks</span>
+            <span class="kpi-sla">IEC 62304 / ISO 13482</span>
           </div>
           <div id="kpiVerdictVal" class="kpi-value mono">6 / 6 PASS</div>
-          <div id="kpiVerdictSub" class="kpi-sub">Dual-channel actuators armed</div>
+          <div id="kpiVerdictSub" class="kpi-sub">Pump valve &amp; robot arm brake armed</div>
         </article>
       </section>
 
       <!-- Scenario Presets & Interactive Hazard Controls -->
-      <section class="control-deck" aria-label="Scenario Presets and Live Fault Injection">
+      <section class="control-deck" aria-label="Operating Room Scenarios and Emergency Tests">
         <div class="control-row">
           <div class="control-group">
-            <span class="control-heading">QNX 8.0 Clinical Scenarios</span>
-            <div id="scenarioPills" class="pill-bar" role="tablist" aria-label="Clinical Telemetry Scenarios"></div>
+            <span class="control-heading">Operating Room Scenarios</span>
+            <div id="scenarioPills" class="pill-bar" role="tablist" aria-label="Operating Room Scenarios"></div>
           </div>
         </div>
 
         <div class="control-row control-row-actions">
           <div class="control-group">
-            <span class="control-heading">Live Hazard Injection &amp; RTOS Mitigation</span>
+            <span class="control-heading">Test Emergency Hazards &amp; QNX Safety Protection</span>
             <div class="action-bar">
-              <button id="btnPlayPause" class="btn btn-dark" type="button">Pause 1 kHz</button>
-              <button id="btnInjectBubble" class="btn btn-danger-soft" type="button">Inject Air Bubble</button>
-              <button id="btnInjectCollision" class="btn btn-danger-soft" type="button">Inject Cobot Collision</button>
-              <button id="btnInjectInversion" class="btn btn-warn-soft" type="button">Inject Priority Inversion</button>
-              <button id="btnApplyPiFix" class="btn btn-teal" type="button">Apply PTHREAD_PRIO_INHERIT Fix</button>
-              <button id="btnResetSafe" class="btn btn-outline" type="button">Reset Safe State</button>
+              <button id="btnPlayPause" class="btn btn-dark" type="button">Pause Monitor</button>
+              <button id="btnInjectBubble" class="btn btn-danger-soft" type="button">Trigger Air Bubble</button>
+              <button id="btnInjectCollision" class="btn btn-danger-soft" type="button">Trigger Arm Collision</button>
+              <button id="btnInjectInversion" class="btn btn-warn-soft" type="button">Simulate Scan Overload</button>
+              <button id="btnApplyPiFix" class="btn btn-teal" type="button">Turn On QNX Safety Fix</button>
+              <button id="btnResetSafe" class="btn btn-outline" type="button">Reset to Safe</button>
             </div>
           </div>
         </div>
 
         <div id="scenarioBanner" class="scenario-banner">
-          <div class="scenario-banner-title" id="scenarioTitle">Nominal Dual-Channel Anesthesia Infusion + 6-DOF Surgical Cobot</div>
-          <div class="scenario-banner-desc" id="scenarioDesc">Propofol TCI infusion running at 42.0 mL/hr while 6-DOF surgical retractor cobot holds cranial corridor at 6.4 Nm under QNX Neutrino 8.0 1 kHz closed-loop interlock.</div>
+          <div class="scenario-banner-title" id="scenarioTitle">Normal Surgery: Anesthesia Infusion Pump &amp; Surgical Robot Arm</div>
+          <div class="scenario-banner-desc" id="scenarioDesc">Propofol anesthesia is flowing steadily at 42.0 mL/hr while the surgical robot arm holds position at 6.4 Nm. QNX checks both devices 1,000 times per second for instant shutoff.</div>
         </div>
       </section>
 
@@ -123,8 +123,8 @@
         <div class="panel panel-scope">
           <div class="panel-header panel-header-dark">
             <div>
-              <h2>Live Dual-Channel Real-Time Oscilloscope</h2>
-              <p class="panel-sub-dark">60 ms rolling window &middot; 1 kHz QNX <code class="code-dark">MsgReceivePulse</code> telemetry stream</p>
+              <h2>Live Operating Room Sensor Feed</h2>
+              <p class="panel-sub-dark">60 ms live monitor &middot; 1,000 checks/sec via QNX <code class="code-dark">MsgReceivePulse</code></p>
             </div>
             <div class="scope-meta mono">
               <span id="scopeTickBadge">TICK #10060</span>
@@ -136,7 +136,7 @@
             <!-- CH1: Infusion Flow -->
             <div class="scope-row">
               <div class="scope-label-col">
-                <span class="ch-tag ch-teal">CH1 &middot; INFUSION</span>
+                <span class="ch-tag ch-teal">CH1 &middot; INFUSION FLOW</span>
                 <div class="ch-metric mono"><span id="readoutFlow">42.0</span> <small>mL/hr</small></div>
                 <div class="ch-aux mono">Air: <span id="readoutBubble">0.0</span> &mu;L</div>
               </div>
@@ -148,7 +148,7 @@
             <!-- CH2: Line Pressure -->
             <div class="scope-row">
               <div class="scope-label-col">
-                <span class="ch-tag ch-sky">CH2 &middot; PRESSURE</span>
+                <span class="ch-tag ch-sky">CH2 &middot; IV LINE PRESSURE</span>
                 <div class="ch-metric mono"><span id="readoutPressure">118.0</span> <small>mmHg</small></div>
                 <div class="ch-aux mono">Limit: 260 mmHg</div>
               </div>
@@ -160,24 +160,24 @@
             <!-- CH3: Surgical Cobot Joint-3 Torque -->
             <div class="scope-row">
               <div class="scope-label-col">
-                <span class="ch-tag ch-amber">CH3 &middot; COBOT J3</span>
+                <span class="ch-tag ch-amber">CH3 &middot; ROBOT ARM FORCE</span>
                 <div class="ch-metric mono"><span id="readoutTorque">6.40</span> <small>Nm</small></div>
-                <div class="ch-aux mono">ISO 13482: 18.0 Nm</div>
+                <div class="ch-aux mono">Safe Max: 18.0 Nm</div>
               </div>
               <div class="scope-svg-wrap">
-                <svg id="svgTorque" class="scope-svg" viewBox="0 0 560 84" preserveAspectRatio="none" aria-label="Cobot Joint-3 Torque Waveform"></svg>
+                <svg id="svgTorque" class="scope-svg" viewBox="0 0 560 84" preserveAspectRatio="none" aria-label="Surgical Robot Arm Force Waveform"></svg>
               </div>
             </div>
 
             <!-- CH4: QNX 1 kHz Pulse Jitter & Cutoff Latency -->
             <div class="scope-row">
               <div class="scope-label-col">
-                <span class="ch-tag ch-rose">CH4 &middot; QNX JITTER</span>
+                <span class="ch-tag ch-rose">CH4 &middot; SYSTEM DELAY</span>
                 <div class="ch-metric mono"><span id="readoutJitter">11.2</span> <small>&mu;s</small></div>
-                <div class="ch-aux mono">SLA Cutoff: 150 &mu;s</div>
+                <div class="ch-aux mono">Shutoff Limit: 150 &mu;s</div>
               </div>
               <div class="scope-svg-wrap">
-                <svg id="svgJitter" class="scope-svg" viewBox="0 0 560 84" preserveAspectRatio="none" aria-label="QNX 1 kHz Pulse Jitter Waveform"></svg>
+                <svg id="svgJitter" class="scope-svg" viewBox="0 0 560 84" preserveAspectRatio="none" aria-label="QNX System Delay Waveform"></svg>
               </div>
             </div>
           </div>
@@ -187,14 +187,14 @@
         <div class="panel panel-schematic">
           <div class="panel-header">
             <div>
-              <h2>Dual-Channel Hardware Interlock Schematic</h2>
-              <p class="panel-sub">Live <code class="code-light">MsgReceivePulse &rarr; /dev/medguard &rarr; /pps/medguard/state</code> path</p>
+              <h2>Automatic Pump &amp; Surgical Arm Shutoff</h2>
+              <p class="panel-sub">Live safety path from sensors to QNX valve &amp; brake lock (<code class="code-light">/dev/medguard</code>)</p>
             </div>
-            <span id="schematicBadge" class="chip chip-teal">NOMINAL</span>
+            <span id="schematicBadge" class="chip chip-teal">SAFE &middot; MONITORING</span>
           </div>
 
           <div class="schematic-stage">
-            <svg id="interlockSchematic" viewBox="0 0 520 370" width="100%" aria-label="Surgical Cobot and Infusion Valve QNX Interlock Diagram">
+            <svg id="interlockSchematic" viewBox="0 0 520 370" width="100%" aria-label="Surgical Robot Arm and Infusion Valve QNX Safety Diagram">
               <defs>
                 <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488" />
@@ -225,8 +225,8 @@
               <!-- Node 1: Infusion Channel A Sensor -->
               <g transform="translate(18, 28)">
                 <rect id="boxInfusion" width="137" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6" />
-                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">CH-A INFUSION</text>
-                <text x="12" y="38" font-family="Inter, sans-serif" font-size="10" fill="#64748B">Propofol TCI + Bubble</text>
+                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">INFUSION PUMP</text>
+                <text x="12" y="38" font-family="Inter, sans-serif" font-size="10" fill="#64748B">Propofol IV + Air Sensor</text>
                 <text id="svgInfusionFlow" x="12" y="61" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0D9488">42.0 mL/hr</text>
                 <text id="svgBubbleVal" x="12" y="80" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">Air: 0.0 uL</text>
               </g>
@@ -234,8 +234,8 @@
               <!-- Node 2: 6-DOF Surgical Cobot Arm -->
               <g transform="translate(365, 28)">
                 <rect id="boxCobot" width="137" height="96" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6" />
-                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">CH-B 6-DOF COBOT</text>
-                <text x="12" y="38" font-family="Inter, sans-serif" font-size="10" fill="#64748B">Joint-3 Torque Sensor</text>
+                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">SURGICAL ROBOT</text>
+                <text x="12" y="38" font-family="Inter, sans-serif" font-size="10" fill="#64748B">Arm Force Sensor</text>
                 <text id="svgTorqueVal" x="12" y="61" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0D9488">6.40 Nm</text>
                 <text id="svgTorqueLimit" x="12" y="80" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">Limit: 18.0 Nm</text>
               </g>
@@ -244,32 +244,32 @@
               <g transform="translate(132, 140)">
                 <rect id="boxKernel" width="256" height="86" rx="12" fill="#0E1726" stroke="#0D9488" stroke-width="2" />
                 <text x="128" y="24" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#F8FAFC">QNX Neutrino 8.0 &middot; /dev/medguard</text>
-                <text x="128" y="43" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5EEAD4">TimerCreate(1kHz) &rarr; MsgReceivePulse()</text>
+                <text x="128" y="43" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5EEAD4">1,000 Hz Safety Loop (MsgReceivePulse)</text>
                 <text id="svgKernelPolicy" x="128" y="61" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#CBD5E1">PTHREAD_PRIO_INHERIT &middot; SCHED_SPORADIC</text>
-                <text id="svgKernelTiming" x="128" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#2DD4BF">Jitter 11.2 us &middot; Cutoff 0.0 us</text>
+                <text id="svgKernelTiming" x="128" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#2DD4BF">Delay 11.2 us &middot; Shutoff 0.0 us</text>
               </g>
 
               <!-- Actuator 1: Solenoid Pinch-Valve -->
               <g transform="translate(18, 244)">
                 <rect id="boxValve" width="137" height="68" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" />
-                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">PINCH VALVE</text>
+                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">IV PINCH VALVE</text>
                 <text id="svgValveStatus" x="12" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0D9488">OPEN (FLOWING)</text>
-                <text x="12" y="58" font-family="Inter, sans-serif" font-size="9.5" fill="#64748B">Fail-Closed Solenoid</text>
+                <text x="12" y="58" font-family="Inter, sans-serif" font-size="9.5" fill="#64748B">Auto-Shutoff Valve</text>
               </g>
 
               <!-- Actuator 2: Cobot Electromagnetic Brake -->
               <g transform="translate(365, 244)">
                 <rect id="boxBrake" width="137" height="68" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" />
-                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">COBOT EM BRAKE</text>
-                <text id="svgBrakeStatus" x="12" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0D9488">FREE (TRACKING)</text>
-                <text x="12" y="58" font-family="Inter, sans-serif" font-size="9.5" fill="#64748B">ISO 13482 Dual Latch</text>
+                <text x="12" y="22" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="#0F172A">ROBOT ARM BRAKE</text>
+                <text id="svgBrakeStatus" x="12" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0D9488">FREE (GUIDED)</text>
+                <text x="12" y="58" font-family="Inter, sans-serif" font-size="9.5" fill="#64748B">Dual Safety Brake</text>
               </g>
 
               <!-- Bottom PPS Sink -->
               <g transform="translate(154, 318)">
                 <rect width="212" height="38" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" />
-                <text x="106" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">/pps/medguard/state &middot; slog2f</text>
-                <text id="svgPpsSummary" x="106" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0D9488">state::NOMINAL &middot; 0 misses</text>
+                <text x="106" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F172A">QNX Audit Log (/pps/medguard)</text>
+                <text id="svgPpsSummary" x="106" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0D9488">SAFE &middot; 0 missed checks</text>
               </g>
             </svg>
           </div>
@@ -277,58 +277,58 @@
       </section>
 
       <!-- Before vs After PTHREAD_PRIO_INHERIT + SCHED_SPORADIC Comparison Panel -->
-      <section class="panel panel-comparison" aria-label="Priority Inheritance Before and After Benchmark">
+      <section class="panel panel-comparison" aria-label="Emergency Shutoff Before and After Benchmark">
         <div class="panel-header">
           <div>
-            <h2>Before vs After: <code class="code-light">PTHREAD_PRIO_INHERIT</code> + <code class="code-light">SCHED_SPORADIC</code></h2>
-            <p class="panel-sub">Deterministic QNX 8.0 actuator mutex benchmark under medium-priority DICOM imaging burst contention</p>
+            <h2>Emergency Valve Shutoff: Without vs. With QNX Protection</h2>
+            <p class="panel-sub">What happens when a heavy hospital imaging scan runs during an emergency shutoff (<code class="code-light">PTHREAD_PRIO_INHERIT</code> + <code class="code-light">SCHED_SPORADIC</code>)</p>
           </div>
-          <div class="delta-pill mono">-94.4% CUTOFF LATENCY &middot; 14 &rarr; 0 DEADLINE MISSES</div>
+          <div class="delta-pill mono">94.4% FASTER SHUTOFF &middot; 14 &rarr; 0 MISSED CHECKS</div>
         </div>
 
         <div class="compare-grid">
           <div class="compare-card compare-before">
             <div class="compare-head">
-              <span class="chip chip-crimson">UNMITIGATED &middot; SLA BREACH</span>
+              <span class="chip chip-crimson">WITHOUT QNX PROTECTION &middot; UNSAFE DELAY</span>
               <span class="mono compare-config">PTHREAD_PRIO_NONE + SCHED_RR</span>
             </div>
             <div class="compare-metric-row">
               <div class="compare-big mono text-crimson">1,680 &mu;s</div>
               <div class="compare-stats mono">
-                <span>p99 Jitter: 412.0 &mu;s</span>
-                <span>Deadline Misses: 14</span>
+                <span>Timing Delay: 412.0 &mu;s</span>
+                <span>Missed Checks: 14</span>
               </div>
             </div>
             <div class="bar-track">
-              <div class="bar-sla-marker" style="left: 9%;" title="150 us IEC 62304 SLA"></div>
+              <div class="bar-sla-marker" style="left: 9%;" title="150 us medical safety limit"></div>
               <div class="bar-fill bar-fill-crimson" style="width: 100%;"></div>
             </div>
             <p class="compare-note">
-              Medium-priority DICOM worker (prio 120) preempts low-priority valve calibration thread (prio 60) holding <code class="code-light">actuator_mtx</code>, blocking the 1 kHz interlock thread (prio 240) by 11.2&times; the 150 &mu;s limit.
+              A background medical imaging scan stalls the pump calibration task holding the shared valve lock, delaying emergency shutoff <strong>11.2&times; past</strong> the 150 &mu;s medical safety limit.
             </p>
-            <button id="btnCompareBefore" class="btn btn-danger-soft btn-sm" type="button">Load Unmitigated Breach</button>
+            <button id="btnCompareBefore" class="btn btn-danger-soft btn-sm" type="button">Simulate Unsafe Delay (1,680 &mu;s)</button>
           </div>
 
           <div class="compare-card compare-after">
             <div class="compare-head">
-              <span class="chip chip-teal">HARDENED &middot; IEC 62304 PASS</span>
+              <span class="chip chip-teal">WITH QNX PROTECTION &middot; SAFE SHUTOFF</span>
               <span class="mono compare-config">PTHREAD_PRIO_INHERIT + SCHED_SPORADIC</span>
             </div>
             <div class="compare-metric-row">
               <div class="compare-big mono text-teal">94 &mu;s</div>
               <div class="compare-stats mono">
-                <span>p99 Jitter: 12.4 &mu;s</span>
-                <span>Deadline Misses: 0</span>
+                <span>Timing Delay: 12.4 &mu;s</span>
+                <span>Missed Checks: 0</span>
               </div>
             </div>
             <div class="bar-track">
-              <div class="bar-sla-marker" style="left: 9%;" title="150 us IEC 62304 SLA"></div>
+              <div class="bar-sla-marker" style="left: 9%;" title="150 us medical safety limit"></div>
               <div class="bar-fill bar-fill-teal" style="width: 5.6%;"></div>
             </div>
             <p class="compare-note">
-              <code class="code-light">PTHREAD_PRIO_INHERIT</code> instantaneously boosts the lock holder to prio 240 while <code class="code-light">SCHED_SPORADIC</code> bounds DICOM bursts to an 80 &mu;s/1 ms budget, closing the valve in 94 &mu;s.
+              QNX instantly boosts the safety valve to top priority (<code class="code-light">PTHREAD_PRIO_INHERIT</code>) and caps background scans (<code class="code-light">SCHED_SPORADIC</code>), closing the valve in <strong>94 &mu;s</strong> with zero missed checks.
             </p>
-            <button id="btnCompareAfter" class="btn btn-teal btn-sm" type="button">Load Mitigated Pass (94 &mu;s)</button>
+            <button id="btnCompareAfter" class="btn btn-teal btn-sm" type="button">Apply QNX Safety Fix (94 &mu;s)</button>
           </div>
         </div>
       </section>
@@ -339,8 +339,8 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <h2>IEC 62304 / ISO 13482 Compliance Matrix</h2>
-              <p class="panel-sub">Real-time deterministic rule evaluation (<code class="code-light">MED001&ndash;MED006</code>)</p>
+              <h2>Medical Safety Checklist (IEC 62304 / ISO 13482)</h2>
+              <p class="panel-sub">Live pass/fail verification across 6 operating-room safety rules (<code class="code-light">MED001&ndash;MED006</code>)</p>
             </div>
             <span id="certDigestBadge" class="mono digest-badge">qnx8-iec62304</span>
           </div>
@@ -350,9 +350,9 @@
               <thead>
                 <tr>
                   <th>Rule</th>
-                  <th>Standard</th>
+                  <th>Safety Standard</th>
                   <th>Measured</th>
-                  <th>Threshold</th>
+                  <th>Safe Limit</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -365,8 +365,8 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <h2>QNX 8.0 Live Stream &amp; Target Code Inspector</h2>
-              <p class="panel-sub">Inspect live PPS attributes, <code class="code-light">slog2info</code> events, and C11 target primitives</p>
+              <h2>QNX 8.0 Technical Telemetry &amp; C11 Code Inspector</h2>
+              <p class="panel-sub">For engineers: inspect live <code class="code-light">/pps/medguard/state</code>, <code class="code-light">slog2info</code> logs, and QNX C11 source</p>
             </div>
             <div class="tab-bar" role="tablist">
               <button class="tab-btn active" data-tab="pps" type="button" role="tab" aria-selected="true">/pps/medguard/state</button>

@@ -11,3 +11,5 @@ verify_shots/
 demo_build/
 *.wav
 *.tmp
+
+.vercel

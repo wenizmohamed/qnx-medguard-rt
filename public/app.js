@@ -52,17 +52,53 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+const HUMAN_SCENARIOS = {
+  'nominal-or': {
+    pill: 'Normal Surgery',
+    title: 'Normal Surgery: Anesthesia Infusion Pump & Surgical Robot Arm',
+    desc: 'Propofol anesthesia is flowing steadily at 42.0 mL/hr while the surgical robot arm holds position at 6.4 Nm. QNX checks both devices 1,000 times per second for instant shutoff.'
+  },
+  'air-in-line': {
+    pill: 'Air Bubble Alert',
+    title: 'Air Bubble Detected in IV Line (Instant 112 us Valve Shutoff)',
+    desc: 'The ultrasonic sensor catches an 84 uL air bubble (above the 50 uL medical safety limit) as IV line pressure jumps to 286 mmHg. QNX shuts the pinch valve in 112 us before it reaches the patient.'
+  },
+  'cobot-overtorque': {
+    pill: 'Arm Collision',
+    title: 'Surgical Robot Arm Collision (Instant 108 us Brake Lock)',
+    desc: 'The surgical robot arm hits unexpected resistance at 23.4 Nm (above the 18.0 Nm ISO 13482 patient-safety ceiling). QNX locks the dual safety brakes in 108 us, stopping the arm in under 1.2 mm.'
+  },
+  'priority-inversion': {
+    pill: 'Scan Overload Delay',
+    title: 'Background Scan Overload: Unsafe 1,680 us Delay vs. Protected 94 us Shutoff',
+    desc: 'A heavy background hospital imaging scan stalls the valve calibration task and delays emergency shutoff to 1,680 us (11.2x over limit). Turning on QNX priority protection slashes shutoff time to 94 us (-94.4%).'
+  },
+  'watchdog-starvation': {
+    pill: 'Sensor Signal Lost',
+    title: 'Sensor Signal Lost: Automatic Fail-Safe Lock (126 us)',
+    desc: 'Two consecutive sensor heartbeats drop out on the operating-room bus. The QNX watchdog timer automatically closes the infusion valve and locks the robot arm brakes in 126 us.'
+  }
+};
+
+function formatHumanState(state) {
+  if (state === 'NOMINAL') return 'SAFE · MONITORING';
+  if (state === 'SLA_BREACH') return 'UNSAFE DELAY';
+  if (state === 'FAILSAFE_LOCK') return 'FAIL-SAFE LOCKED';
+  return 'SAFETY SHUTOFF';
+}
+
 function buildScenarioPills() {
   const bar = el('scenarioPills');
   bar.innerHTML = '';
   for (const id of SCENARIO_IDS) {
     const sc = SCENARIOS[id];
+    const h = HUMAN_SCENARIOS[id];
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'scenario-pill';
     btn.dataset.scenario = id;
     btn.setAttribute('role', 'tab');
-    btn.textContent = sc.shortLabel;
+    btn.textContent = h ? h.pill : sc.shortLabel;
     btn.addEventListener('click', () => loadScenario(id));
     bar.appendChild(btn);
   }
@@ -196,7 +232,7 @@ function renderSchematic() {
   const color = tripped ? '#DC2626' : '#0D9488';
   const marker = tripped ? 'url(#arrowCrimson)' : 'url(#arrowTeal)';
 
-  el('schematicBadge').textContent = snap.state;
+  el('schematicBadge').textContent = formatHumanState(snap.state);
   el('schematicBadge').className = `chip ${tripped ? 'chip-crimson' : 'chip-teal'}`;
 
   for (const pid of ['pathPumpToCore', 'pathCobotToCore', 'pathCoreToValve', 'pathCoreToBrake']) {
@@ -221,16 +257,16 @@ function renderSchematic() {
   );
 
   el('svgKernelPolicy').textContent = `${snap.prioInheritEnabled ? 'PTHREAD_PRIO_INHERIT' : 'PTHREAD_PRIO_NONE'} · ${snap.schedSporadicEnabled ? 'SCHED_SPORADIC' : 'SCHED_RR'}`;
-  el('svgKernelTiming').textContent = `Jitter ${snap.pulseJitterUs.toFixed(1)} us · Cutoff ${snap.lastCutoffUs.toFixed(1)} us`;
+  el('svgKernelTiming').textContent = `Delay ${snap.pulseJitterUs.toFixed(1)} us · Shutoff ${snap.lastCutoffUs.toFixed(1)} us`;
   el('svgKernelTiming').setAttribute('fill', snap.state === 'SLA_BREACH' ? '#FCA5A5' : '#2DD4BF');
 
-  el('svgValveStatus').textContent = snap.valveClosed ? 'CLOSED (SAFE)' : 'OPEN (FLOWING)';
+  el('svgValveStatus').textContent = snap.valveClosed ? 'CLOSED (STOPPED)' : 'OPEN (FLOWING)';
   el('svgValveStatus').setAttribute('fill', snap.valveClosed ? '#DC2626' : '#0D9488');
 
-  el('svgBrakeStatus').textContent = snap.cobotBrakeLatched ? 'LATCHED (SAFE)' : 'FREE (TRACKING)';
+  el('svgBrakeStatus').textContent = snap.cobotBrakeLatched ? 'LOCKED (STOPPED)' : 'FREE (GUIDED)';
   el('svgBrakeStatus').setAttribute('fill', snap.cobotBrakeLatched ? '#DC2626' : '#0D9488');
 
-  el('svgPpsSummary').textContent = `state::${snap.state} · ${snap.deadlineMisses} misses`;
+  el('svgPpsSummary').textContent = `${formatHumanState(snap.state)} · ${snap.deadlineMisses} missed checks`;
   el('svgPpsSummary').setAttribute('fill', tripped ? '#DC2626' : '#0D9488');
 }
 
@@ -238,6 +274,7 @@ function renderKpisAndHeader() {
   const snap = liveState.snapshot;
   const audit = currentAudit;
   const sc = currentRun.scenario;
+  const h = HUMAN_SCENARIOS[liveState.scenarioId];
 
   // Active pill styling
   document.querySelectorAll('.scenario-pill').forEach((btn) => {
@@ -251,21 +288,21 @@ function renderKpisAndHeader() {
   const pillText = el('systemStatusText');
   if (snap.state === 'NOMINAL') {
     pill.className = 'status-pill status-nominal';
-    pillText.textContent = 'INTERLOCK ARMED · 1 kHz';
+    pillText.textContent = 'SAFETY MONITOR ACTIVE · 1,000 Hz';
   } else if (snap.state === 'SLA_BREACH') {
     pill.className = 'status-pill status-tripped';
-    pillText.textContent = `SLA BREACH · ${snap.lastCutoffUs.toFixed(0)} us`;
+    pillText.textContent = `UNSAFE DELAY · ${snap.lastCutoffUs.toFixed(0)} us`;
   } else if (snap.state === 'FAILSAFE_LOCK') {
     pill.className = 'status-pill status-warn';
-    pillText.textContent = `FAIL-SAFE LATCH · ${snap.lastCutoffUs.toFixed(0)} us`;
+    pillText.textContent = `FAIL-SAFE LOCK · ${snap.lastCutoffUs.toFixed(0)} us`;
   } else {
     pill.className = 'status-pill status-tripped';
-    pillText.textContent = `SAFE CUTOFF · ${snap.lastCutoffUs.toFixed(0)} us`;
+    pillText.textContent = `SAFE SHUTOFF · ${snap.lastCutoffUs.toFixed(0)} us`;
   }
 
   // Scenario banner
-  el('scenarioTitle').textContent = sc.title;
-  el('scenarioDesc').textContent = sc.clinicalContext;
+  el('scenarioTitle').textContent = h ? h.title : sc.title;
+  el('scenarioDesc').textContent = h ? h.desc : sc.clinicalContext;
   el('scenarioBanner').classList.toggle('banner-crimson', snap.state !== 'NOMINAL');
 
   // KPI 1: Cutoff Latency
@@ -274,10 +311,10 @@ function renderKpisAndHeader() {
   cutoffEl.className = `kpi-value mono ${snap.lastCutoffUs > SLA_LIMITS.cutoffLatencyUs ? 'val-crimson' : 'val-teal'}`;
   el('kpiCutoffSub').textContent =
     snap.lastCutoffUs === 0
-      ? 'Nominal standby · 0 deadline misses'
+      ? 'Ready & monitoring · 0 missed checks'
       : snap.lastCutoffUs <= SLA_LIMITS.cutoffLatencyUs
-        ? `Hardware latch verified (< 150 us SLA)`
-        : `EXCEEDS 150 us SLA · ${snap.deadlineMisses} deadline misses`;
+        ? `Instant shutoff verified (< 150 us limit)`
+        : `EXCEEDS 150 us LIMIT · ${snap.deadlineMisses} missed checks`;
 
   // KPI 2: Pulse Jitter
   const jitterEl = el('kpiJitterVal');
@@ -285,16 +322,16 @@ function renderKpisAndHeader() {
   jitterEl.className = `kpi-value mono ${snap.pulseJitterUs > SLA_LIMITS.pulseJitterP99Us ? 'val-crimson' : 'val-teal'}`;
   el('kpiJitterSub').textContent =
     snap.pulseJitterUs <= SLA_LIMITS.pulseJitterP99Us
-      ? 'TimerCreate -> MsgReceivePulse bounded'
-      : 'Unbounded inversion jitter spike';
+      ? 'Steady QNX 1 kHz safety heartbeat'
+      : 'Dangerous timing delay from scan overload';
 
   // KPI 3: Kernel Policy
   const polEl = el('kpiPolicyVal');
-  polEl.textContent = snap.prioInheritEnabled ? 'PRIO_INHERIT' : 'PRIO_NONE';
-  polEl.className = `kpi-value mono kpi-value-sm ${snap.prioInheritEnabled ? 'val-teal' : 'val-crimson'}`;
+  polEl.textContent = snap.prioInheritEnabled ? 'Priority Boost ON' : 'Unprotected (Off)';
+  polEl.className = `kpi-value kpi-value-sm ${snap.prioInheritEnabled ? 'val-teal' : 'val-crimson'}`;
   el('kpiPolicySub').textContent = snap.schedSporadicEnabled
-    ? 'SCHED_SPORADIC (80 us / 1 ms)'
-    : 'SCHED_RR (unbounded burst)';
+    ? 'PTHREAD_PRIO_INHERIT · SCHED_SPORADIC'
+    : 'PTHREAD_PRIO_NONE · SCHED_RR (unbounded)';
 
   // KPI 4: Compliance Verdict
   const verdEl = el('kpiVerdictVal');
@@ -302,8 +339,8 @@ function renderKpisAndHeader() {
   verdEl.className = `kpi-value mono ${audit.allRulesPass ? 'val-teal' : 'val-crimson'}`;
   el('kpiVerdictSub').textContent =
     audit.verdict === 'PASS'
-      ? `Verdict: PASS (CLI exit 0)`
-      : `Verdict: SAFETY_TRIP (CLI exit 2)`;
+      ? 'All pump & robot safety checks passed'
+      : 'Safety alert active (see checklist below)';
 }
 
 function renderAuditAndInspectors() {
@@ -350,43 +387,43 @@ function downloadFile(filename, content, mime) {
 function wireControls() {
   el('btnPlayPause').addEventListener('click', () => {
     liveState.paused = !liveState.paused;
-    el('btnPlayPause').textContent = liveState.paused ? 'Resume 1 kHz' : 'Pause 1 kHz';
-    showToast(liveState.paused ? 'Oscilloscope stream paused' : '1 kHz telemetry stream resumed');
+    el('btnPlayPause').textContent = liveState.paused ? 'Resume Monitor' : 'Pause Monitor';
+    showToast(liveState.paused ? 'Live sensor feed paused' : 'Live sensor feed resumed');
   });
 
   el('btnInjectBubble').addEventListener('click', () => {
     loadScenario('air-in-line', true);
-    showToast('Injected 84 uL air bubble -> Pinch-valve closed in 112 us');
+    showToast('Air bubble triggered (84 uL) - IV pinch valve closed in 112 us');
   });
 
   el('btnInjectCollision').addEventListener('click', () => {
     loadScenario('cobot-overtorque', true);
-    showToast('Injected 23.4 Nm Joint-3 collision -> EM brake latched in 108 us');
+    showToast('Robot arm collision triggered (23.4 Nm) - brakes locked in 108 us');
   });
 
   el('btnInjectInversion').addEventListener('click', () => {
     loadScenario('priority-inversion', false);
-    showToast('Priority inversion active (PTHREAD_PRIO_NONE): 1,680 us SLA BREACH');
+    showToast('Background scan overload active: shutoff delayed to 1,680 us (unsafe)');
   });
 
   el('btnApplyPiFix').addEventListener('click', () => {
     loadScenario('priority-inversion', true);
-    showToast('Applied PTHREAD_PRIO_INHERIT + SCHED_SPORADIC -> 94 us (-94.4%) PASS');
+    showToast('QNX Priority Protection ON - shutoff time cut to 94 us (-94.4%)');
   });
 
   el('btnResetSafe').addEventListener('click', () => {
     loadScenario('nominal-or', true);
-    showToast('DCMD_MEDGUARD_RESET_INTERLOCK -> NOMINAL 1 kHz armed');
+    showToast('Reset to Normal Surgery - safety monitor active at 1,000 Hz');
   });
 
   el('btnCompareBefore').addEventListener('click', () => {
     loadScenario('priority-inversion', false);
-    showToast('Loaded unmitigated priority inversion (1,680 us breach)');
+    showToast('Showing unsafe delay without QNX protection (1,680 us)');
   });
 
   el('btnCompareAfter').addEventListener('click', () => {
     loadScenario('priority-inversion', true);
-    showToast('Loaded mitigated PTHREAD_PRIO_INHERIT run (94 us PASS)');
+    showToast('Showing protected QNX shutoff (94 us, 0 missed checks)');
   });
 
   el('btnExportJson').addEventListener('click', () => {
