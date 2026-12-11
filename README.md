@@ -8,8 +8,10 @@
 
 Built for **QNX Global Hackathon 2026 — Robotics & Medical**.
 
-- **Live Clinical Workbench:** https://qnx-medguard-rt.vercel.app
-- **Source Repository:** https://github.com/wenizmohamed/qnx-medguard-rt
+- **Live Clinical Workbench:** https://qnx-medguard-rt.vercel.app/
+- **1080p Demo Walkthrough (< 2 min):** https://youtu.be/au3hXgpqMhQ
+- **Source Repository (MIT):** https://github.com/wenizmohamed/qnx-medguard-rt
+- **QNX Platform / Target / Toolchain:** QNX Neutrino RTOS 8.0 (QNX SDP 8.0 / `procnto-smp-instr`), x86_64 QEMU & ARM64 (`aarch64le`), `qcc -Vgcc_ntox86_64`, `mkifs`, and CMake (`target-qnx8/qnx8-toolchain.cmake`)
 
 ---
 
